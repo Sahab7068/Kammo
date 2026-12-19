@@ -1,28 +1,42 @@
-name: Build KAMMO APK
+name: Build NIMDHA AI APK
+
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q KAMMO-Android-Project.zip
-      - uses: actions/setup-java@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Android Project
+        run: unzip -q NIMDHA-Android-Project.zip
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Add API key
-        run: echo "AI_API_KEY=${{ secrets.AI_API_KEY }}" > KAMMO/local.properties
+
+      - name: Add Gemini API Key
+        run: |
+          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > NIMDHA/local.properties
+
       - name: Build APK
-        working-directory: KAMMO
+        working-directory: NIMDHA
         run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: KAMMO-apk
-          path: KAMMO/app/build/outputs/apk/debug/*.apk
+          name: NIMDHA-AI-APK
+          path: NIMDHA/app/build/outputs/apk/debug/*.apk
