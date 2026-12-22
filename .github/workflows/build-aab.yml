@@ -1,0 +1,46 @@
+name: Build NIMDHA AI APK and AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -q NIMDHA-Android-Project.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Add Gemini API Key
+        run: |
+          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > NIMDHA/local.properties
+
+      - name: Build APK and AAB
+        working-directory: NIMDHA
+        run: |
+          gradle assembleDebug bundleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIMDHA-APK
+          path: NIMDHA/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIMDHA-AAB
+          path: NIMDHA/app/build/outputs/bundle/debug/*.aab
